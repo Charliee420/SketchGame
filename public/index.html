@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SketchGame — Draw & Guess</title>
+<link rel="stylesheet" href="style.css">
+<script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="logo"><span class="logo-dot"></span> SketchGame</div>
+  <div class="top-actions">
+    <span id="roundPill" class="pill hidden"></span>
+    <button id="btnInvite" class="btn ghost hidden">Copy invite</button>
+    <button id="btnSound" class="btn icon" title="Sound on/off">🔔</button>
+    <button id="btnLeave" class="btn ghost hidden">Leave</button>
+  </div>
+</header>
+
+<!-- LANDING -->
+<section id="view-landing" class="view">
+  <div class="card hero">
+    <h1>Draw. Guess. Win.</h1>
+    <p class="tagline">A simple party game — no sign-up, just play.</p>
+    <div class="steps">
+      <div class="step"><b>1</b> Pick a name & avatar</div>
+      <div class="step"><b>2</b> Hit Play or join a friend's link</div>
+      <div class="step"><b>3</b> Draw when it's your turn, guess in chat</div>
+    </div>
+    <label class="fld">Your name<input id="inName" maxlength="16" placeholder="e.g. Alex"></label>
+    <label class="fld">Avatar<span id="avatarRow" class="avatars"></span></label>
+    <div class="row">
+      <button id="btnPlay" class="btn primary big">Play</button>
+      <button id="btnPrivate" class="btn big">Private room</button>
+    </div>
+    <p class="fine">Be kind — no inappropriate drawings, no spam.</p>
+  </div>
+</section>
+
+<!-- GAME -->
+<section id="view-game" class="view hidden">
+  <div class="game-layout">
+    <aside class="panel side">
+      <h3>Players <span id="pcount" class="muted"></span></h3>
+      <ul id="playerList"></ul>
+      <div id="settingsBox">
+        <div id="settingsView"></div>
+        <div id="settingsEdit" class="hidden">
+          <h3>Game settings</h3>
+          <div class="grid2">
+            <label>Rounds<input id="sRounds" type="number" min="2" max="10" value="3"></label>
+            <label>Draw time<select id="sTime"><option value="30">30s</option><option value="60" selected>60s</option><option value="90">90s</option><option value="120">120s</option></select></label>
+            <label>Language<select id="sLang"><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option></select></label>
+            <label>Mode<select id="sMode"><option value="normal">Normal</option><option value="hidden">Hidden</option><option value="combination">Combo</option></select></label>
+          </div>
+          <details><summary>Advanced</summary>
+            <div class="grid2">
+              <label>Max players<input id="sMax" type="number" min="2" max="20" value="10"></label>
+              <label>Hints<input id="sHints" type="number" min="0" max="5" value="2"></label>
+              <label>Word choices<input id="sWC" type="number" min="1" max="5" value="3"></label>
+            </div>
+            <label>Custom words (comma separated)<textarea id="sCustom" placeholder="apple, rocket, …"></textarea></label>
+            <label class="check"><input id="sCustomOnly" type="checkbox"> Custom words only</label>
+          </details>
+          <button id="btnStart" class="btn primary big">Start game</button>
+          <button id="btnRestart" class="btn hidden">Play again</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="panel board">
+      <div id="banner">Waiting for players…</div>
+      <div id="timerBar"><div id="timerFill"></div></div>
+      <div class="canvas-wrap">
+        <canvas id="cv" width="800" height="500"></canvas>
+        <div id="bubbles"></div>
+        <div id="wordChoices" class="hidden"></div>
+        <div id="drawLock" class="hidden">Watch & guess in chat 💬</div>
+      </div>
+      <div id="toolbar">
+        <div id="colors"></div>
+        <div class="tools">
+          <button data-tool="pen" class="tbtn sel" title="Pen (P)">✏️</button>
+          <button data-tool="fill" class="tbtn" title="Fill (F)">🪣</button>
+          <button data-tool="eraser" class="tbtn" title="Eraser (E)">🧽</button>
+          <label class="size">Size <input id="brush" type="range" min="2" max="40" value="6"></label>
+          <button id="btnUndo" class="tbtn" title="Undo">↩</button>
+          <button id="btnClear" class="tbtn" title="Clear">🗑</button>
+        </div>
+      </div>
+    </main>
+
+    <aside class="panel side chat-panel">
+      <h3>Guesses & chat</h3>
+      <div id="chatLog"></div>
+      <div class="chat-input"><input id="inChat" maxlength="200" placeholder="Type your guess…" autocomplete="off"><button id="btnSend" class="btn primary">Send</button></div>
+    </aside>
+  </div>
+</section>
+
+<div id="toast" class="hidden"></div>
+<script src="client.js"></script>
+</body>
+</html>
